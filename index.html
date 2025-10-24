@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>מערכת משלוחים - גרסת בסיס</title>
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="logo">🚚</div>
+    <h1 id="systemTitle">מערכת ניהול משלוחים</h1>
+    <div class="header-controls">
+      <div id="connectionStatus" class="connection-status disconnected"><span>לא מחובר</span></div>
+      <button id="themeToggle" class="theme-toggle" title="החלף ערכת נושא">🌙</button>
+    </div>
+  </header>
+
+  <main class="main-content">
+    
+    <section id="loginScreen" class="card center">
+      <h2>התחברות</h2>
+      <form id="loginForm">
+        <label>שם משתמש:<input id="username" required /></label>
+        <label>סיסמה:<input id="password" type="password" required /></label>
+        <label>תפקיד:
+          <select id="userRole" required>
+            <option value="">בחר תפקיד</option>
+            <option value="admin">מנהל</option>
+            <option value="restaurant">מסעדה</option>
+            <option value="courier">שליח</option>
+          </select>
+        </label>
+        <div class="actions">
+          <button class="btn" type="submit">התחבר</button>
+        </div>
+      </form>
+      <div id="loginMessage"></div>
+    </section>
+
+    <section id="adminDashboard" class="dashboard hidden card">
+      <h2>דשבורד מנהל</h2>
+      <div class="flex-between">
+        <div>
+          <button class="btn" id="addUserBtn">➕ הוסף משתמש</button>
+          <button class="btn" id="refreshAdminBtn">🔄 רענן</button>
+        </div>
+        <div>
+          <span id="adminGreeting"></span>
+          <button class="btn btn-danger" id="logoutBtn">יציאה</button>
+        </div>
+      </div>
+
+      <div class="map-container" id="adminMap"></div>
+      <div id="adminStats" class="stats-grid"></div>
+      
+      <h3>טבלת הזמנות פעילות</h3>
+      <div class="table-container">
+          <table class="data-table">
+              <thead>
+                  <tr>
+                      <th>מספר הזמנה</th>
+                      <th>לקוח</th>
+                      <th>כתובת</th>
+                      <th>מסעדה</th>
+                      <th>סטטוס</th>
+                      <th>שליח</th>
+                      <th>פעולות</th>
+                  </tr>
+              </thead>
+              <tbody id="adminOrdersTableBody">
+                  <tr>
+                      <td>#1001</td>
+                      <td>דניאל לוי</td>
+                      <td>רחוב העצמאות 5</td>
+                      <td>פיצה דומינו</td>
+                      <td class="status-active">באיסוף</td>
+                      <td>דני שליח</td>
+                      <td><button class="btn btn-info btn-sm">צפה</button></td>
+                  </tr>
+              </tbody>
+          </table>
+      </div>
+    </section>
+
+    <section id="restaurantDashboard" class="dashboard hidden card">
+      <h2>דשבורד מסעדה</h2>
+      <div class="flex-between">
+        <div><button class="btn" id="createOrderBtn">➕ הזמנה חדשה</button></div>
+        <div><span id="restaurantGreeting"></span><button class="btn btn-danger" id="logoutBtn2">יציאה</button></div>
+      </div>
+      <div class="map-container" id="restaurantMap"></div>
+      
+      <h3>הזמנות להכנה/איסוף</h3>
+      <div class="table-container">
+          <table class="data-table">
+              <thead>
+                  <tr>
+                      <th>מספר הזמנה</th>
+                      <th>לקוח</th>
+                      <th>כתובת</th>
+                      <th>סטטוס</th>
+                      <th>פעולות</th>
+                  </tr>
+              </thead>
+              <tbody id="restaurantOrdersTableBody">
+                  <tr>
+                      <td>#1002</td>
+                      <td>מאיה כהן</td>
+                      <td>רחוב הרצל 10</td>
+                      <td class="status-pending">בהכנה</td>
+                      <td><button class="btn btn-success btn-sm">סיים הכנה</button></td>
+                  </tr>
+              </tbody>
+          </table>
+      </div>
+    </section>
+
+    <section id="courierDashboard" class="dashboard hidden card">
+      <h2>דשבורד שליח</h2>
+      <div class="flex-between">
+        <div>
+            <button class="btn btn-danger" id="toggleShiftBtn">התחל משמרת</button>
+        </div>
+        <div><span id="courierGreeting"></span><button class="btn btn-danger" id="logoutBtn3">יציאה</button></div>
+      </div>
+      
+      <div class="map-container" id="courierMap"></div>
+
+       <h3>משלוחים פעילים</h3>
+      <div class="table-container">
+          <table class="data-table">
+              <thead>
+                  <tr>
+                      <th>מספר הזמנה</th>
+                      <th>כתובת איסוף</th>
+                      <th>כתובת משלוח</th>
+                      <th>סטטוס</th>
+                      <th>פעולות</th>
+                  </tr>
+              </thead>
+              <tbody id="courierOrdersTableBody">
+                  <tr>
+                      <td>#1003</td>
+                      <td>קפה נרגש</td>
+                      <td>דרך הים 15</td>
+                      <td class="status-active">בדרך ללקוח</td>
+                      <td><button class="btn btn-info btn-sm">עדכן סטטוס</button></td>
+                  </tr>
+              </tbody>
+          </table>
+      </div>
+    </section>
+  </main>
+  
+  <script src="app.js"></script>
+</body>
+</html>
